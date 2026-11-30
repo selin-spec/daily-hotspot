@@ -13,7 +13,7 @@ import prompts, pipeline                  # noqa: E402
 from viral_prompt import P_B              # noqa: E402
 from creative_prompt import P_C            # noqa: E402
 from hook_prompt import P_R                # noqa: E402
-from prompts_v4 import PAGE                # noqa: E402
+from prompts_v5 import PAGE                # noqa: E402
 
 ASSETS = ROOT / "demo_assets"
 SAMPLES = {
