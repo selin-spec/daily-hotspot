@@ -65,6 +65,21 @@ iframe{width:100%;height:calc(100vh - 60px);border:0}
 .pill{padding:6px 14px;border:1px solid #d9dee7;border-radius:16px;cursor:pointer;font-size:13px;background:#fff;color:#1f2937}.pill.on{border-color:#2E6DB4;color:#2E6DB4;background:#f0f6fe;font-weight:600}
 .rt{color:#7c3aed;background:#f3e8ff;border-radius:4px;padding:0 3px;font-weight:600}
 .ce{min-height:52px;padding:8px 10px;border:1px solid #d9dee7;border-radius:6px;line-height:1.65;font-size:13px;white-space:pre-wrap;outline:none;background:#fff}.ce:focus{border-color:#2E6DB4}
+.wk{padding:22px 24px}.wk-src{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid #eef0f4}
+.wk-src .chip{display:flex;gap:10px;align-items:center;border:1px solid #e5e7eb;border-radius:10px;padding:8px 14px;background:#fafbfd}.wk-src .ico{color:#2E6DB4;font-size:18px}
+.wk-tabs{display:flex;gap:10px;margin-top:16px;align-items:stretch}.wk-tab{flex:1;border:1px solid #e5e7eb;border-radius:10px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600;line-height:1.5;background:#fff}
+.wk-tab:hover{border-color:#2E6DB4}.wk-tab.on{border-color:#2E6DB4;background:#f0f6fe;color:#1b4f8c}.wk-tab i{font-style:normal;color:#2E6DB4}
+.wk-sec{margin-top:12px;font-size:13px;line-height:1.7;background:#fff7e6;border-left:3px solid #E0A21B;border-radius:4px;padding:7px 10px}.wk-l{font-weight:600;margin-right:6px}
+.wk-ce{min-height:220px;max-height:320px;overflow:auto;font-size:14px;line-height:1.85;padding:14px 16px;background:#fafbfd}.wk-ce.big{max-height:none;min-height:420px}
+.wk-refs{display:flex;gap:12px;margin-top:16px;align-items:flex-start;flex-wrap:wrap}.wk-ref{width:86px;text-align:center;cursor:pointer}
+.wk-ref .im{width:86px;height:110px;border-radius:9px;overflow:hidden;position:relative;background:#f5f7fa;border:1px solid #eef0f4}.wk-ref .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.wk-ref .im.add{border:1.5px dashed #cfd6e2;display:flex;align-items:center;justify-content:center;font-size:28px;color:#9ca3af}.wk-ref .im.add:hover{border-color:#2E6DB4;color:#2E6DB4}
+.wk-ref .x{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:#000000a0;color:#fff;font-size:13px;line-height:20px}
+.wk-ref .nm{font-size:12px;color:#374151;margin-top:5px;line-height:1.4}
+.pick{position:absolute;top:118px;left:0;z-index:6;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px #0000001a;padding:6px;width:180px;text-align:left}
+.pick>div,.pick>label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}.pick>div:hover{background:#f0f6fe}.pick img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+.wk-bar{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid #eef0f4;flex-wrap:wrap}.wk-bar select{width:auto;padding:7px 10px}
+.wk-pill{padding:7px 12px;border:1px solid #d9dee7;border-radius:6px;font-size:13px;color:#4b5563}.wk-grp{display:flex;gap:8px;padding:4px;border:1px solid #eef0f4;border-radius:8px;background:#fafbfd}.wk-grp select{border-color:transparent;background:transparent}
 .chk{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0 16px}
 </style></head><body>
 <div class="top"><div class="logo">AI前贴</div><div class="nav" id="nav"></div></div>
@@ -321,13 +336,53 @@ async function openJob(id){try{const j=await api("/api/job/"+id),n=mkS(),run=Obj
  if(j.ui)Object.assign(n,j.ui);else{n.step=j.final||j.teaser?4:n.creative.length?2:(j.analysis||run)?1:0;if(j.confirmed){n.edit=j.confirmed;n.ver=0}}
  if(n.step>=3&&!n.edit)n.step=n.creative.length?2:1;n.max=Math.max(n.max||0,n.step);
  const mode=j.meta.mode||(j.meta.viral?"viral":"origin");STATES[mode]=n;tab=mode;S=n;HIST_OPEN=false;_saved="";render();if(run)poll(n)}catch(e){alert(e.message)}}
-function autosave(){if(!S.job||!S.analysis)return;const ui={step:S.step,max:S.max,ver:S.ver,edit:S.edit,bgm:S.bgm,subs:S.subs,scenes:S.scenes};
+function autosave(){if(!S.job||!S.analysis)return;const ui={step:S.step,max:S.max,ver:S.ver,edit:S.edit,vers:S.vers,bgm:S.bgm,subs:S.subs,scenes:S.scenes};
  const b={ui,roles:S.roles,hooks:S.hooks};if(S.creative.length)b.creative=S.creative;const k=JSON.stringify(b);if(k==_saved)return;
  clearTimeout(_saveT);const id=S.job.id;_saveT=setTimeout(()=>post(`/api/job/${id}/save`,b).then(()=>{_saved=k}).catch(()=>{}),1200)}
+/* ---------- 原片理解:一页完成(自动匹配钩子 → 3个创作思路 → 前贴内容可改 → 参考图 → 生成) ---------- */
+function pickVer(i){S.ver=i;S.edit=S.vers[i];tagEdit();render()}
+function castOf(){return (S.edit["出场角色"]||[]).map(c=>S.roles.find(r=>r.code==c)).filter(Boolean)}
+function rmCast(c){S.edit["出场角色"]=(S.edit["出场角色"]||[]).filter(x=>x!=c);render()}
+function addCast(c){const a=S.edit["出场角色"]||(S.edit["出场角色"]=[]);if(!a.includes(c))a.push(c);S.pickOpen=false;render()}
+function setModel(m){S.model=m;S.job.meta.model=m;S.seconds=0;secOpts();S.job.meta.seconds=S.seconds;render()}
+function originWork(){const p=progress("analyze","start()")||progress("creative","creative()");
+ const name=S.job&&S.job.meta?S.job.meta.name:"";
+ const head=`<div class="wk-src"><div class="chip"><span class="ico">▣</span><div><div class="muted" style="font-size:11.5px">原片</div><b>${esc(name)}</b></div></div>
+  <a class="muted" style="cursor:pointer;color:#2E6DB4;font-size:13px" onclick="S.step=0;render()">重新选择原片</a></div>`;
+ if(p)return `<div class="card wk">${head}</div>`+p;
+ if(!S.creative.length)return `<div class="card wk">${head}</div>`;
+ if(!S.vers||S.vers.length!=S.creative.length)S.vers=S.creative.map(v=>JSON.parse(JSON.stringify(v)));
+ if(S.ver==null||!S.vers[S.ver])S.ver=0;S.edit=S.vers[S.ver];tagEdit();
+ const v=S.edit,lim=CFG.models[S.model]||S.job.meta.seconds,cast=castOf(),rest=S.roles.filter(r=>!cast.includes(r));
+ const nref=cast.length+S.scenes.length;
+ let h=`<div class="card wk">${head}
+ <div class="wk-tabs">${S.vers.map((x,i)=>`<div class="wk-tab ${i==S.ver?"on":""}" onclick="pickVer(${i})"><span>${esc(x["标题钩子"])}</span>${i==S.ver?"<i>✓</i>":""}</div>`).join("")}
+  <button class="btn ghost sm" onclick="S.vers=null;creative()">↻ 重新生成</button></div>
+ <div class="wk-sec"><span class="wk-l">爽点</span><span>${R(v["爽点"])}</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px"><b>前贴内容</b>
+  <span class="muted" style="cursor:pointer" onclick="S.big=!S.big;render()">${S.big?"收起 ▲":"展开 ⤢"}</span></div>
+ <div class="ce wk-ce ${S.big?"big":""}" contenteditable="true" oninput="ceIn(this,-1,'视频生成提示词')" onblur="ceOut(this,-1,'视频生成提示词')">${hl(v["视频生成提示词"])}</div>
+ <div class="wk-refs">${cast.map(r=>`<div class="wk-ref"><div class="im" onclick="zoom('${r.img}')">${r.img?`<img src="${r.img}">`:""}<span class="x" onclick="event.stopPropagation();rmCast('${r.code}')">×</span></div>
+   <div class="nm">${esc(r.code)} ${esc(r.pos)}</div><label class="muted" style="color:#2E6DB4;cursor:pointer;font-size:12px">更换<input type="file" accept="image/*" hidden onchange="roleImg(${S.roles.indexOf(r)},this.files[0])"></label></div>`).join("")}
+  ${S.scenes.map((u,i)=>`<div class="wk-ref"><div class="im" onclick="zoom('${u}')"><img src="${u}"><span class="x" onclick="event.stopPropagation();S.scenes.splice(${i},1);render()">×</span></div><div class="nm">衔接画面</div></div>`).join("")}
+  <div class="wk-ref" style="position:relative"><div class="im add" onclick="S.pickOpen=!S.pickOpen;render()">+</div><div class="nm">选择参考图</div>
+   ${S.pickOpen?`<div class="pick">${rest.map(r=>`<div onclick="addCast('${r.code}')">${r.img?`<img src="${r.img}">`:""}${esc(r.code)} ${esc(r.pos)}</div>`).join("")||`<div class="muted">原片角色都已添加</div>`}
+    <label style="color:#2E6DB4">上传新角色图<input type="file" accept="image/*" hidden onchange="addRole(this.files[0]).then(()=>{const r=S.roles[S.roles.length-1];if(r)addCast(r.code)})"></label></div>`:""}</div>
+  <label class="wk-ref"><div class="im add">+</div><div class="nm">衔接画面<span class="muted">(可选)</span></div><input type="file" accept="image/*" hidden onchange="addScene(this.files[0])"></label>
+  <span class="muted" style="margin-left:auto;align-self:flex-end">参考图 ${nref} / 9</span></div>
+ <div class="wk-bar">
+  <select onchange="setModel(this.value)">${Object.entries(CFG.models).map(([k,x])=>`<option value="${k}" ${k==S.model?"selected":""}>${k}</option>`).join("")}</select>
+  <span class="wk-pill">9:16 · 1080p</span>
+  <select onchange="S.seconds=+this.value;S.job.meta.seconds=S.seconds;render()">${secOpts().map(x=>`<option value="${x}" ${x==S.seconds?"selected":""}>${x}s</option>`).join("")}</select>
+  <div class="wk-grp"><select onchange="S.subs=this.value=='需要'">${["需要","不需要"].map(x=>`<option ${(x=="需要")==S.subs?"selected":""}>${x=="需要"?"字幕:需要":"字幕:不需要"}</option>`).join("")}</select>
+   <select onchange="S.bgm=this.value">${["紧张悬疑","爽感燃","虐心抒情","轻快","不加BGM"].map(x=>`<option value="${x}" ${x==S.bgm?"selected":""}>BGM:${x}</option>`).join("")}</select></div>
+  <button class="btn" style="margin-left:auto" onclick="S.job.meta.seconds=S.seconds;sim()">生成前贴</button></div></div>`;
+ if(S.job.teaser)h+=step4().replace(`onclick="S.step=3;render()">不满意,返回修改`,`onclick="window.scrollTo(0,0)">不满意,返回修改`);
+ return h}
 function render(){nav();if(STATES[tab])S.max=Math.max(S.max||0,S.step);
  if(tab=="lib"){$("#page").innerHTML=`<iframe src="library.html"></iframe>`;return}
  if(tab=="vlib"){$("#page").innerHTML=`<iframe src="viral_library.html"></iframe>`;return}
- const body=tab=="prompt"?promptPage():histBar()+steps()+[step0,step1,isV()?step3:step1,step3,step4][S.step]()+histDrawer();
+ const body=tab=="prompt"?promptPage():(tab=="origin"&&S.step>0)?histBar()+originWork()+histDrawer():histBar()+steps()+[step0,step1,isV()?step3:step1,step3,step4][S.step]()+histDrawer();
  const keep=document.activeElement&&document.activeElement.id;$("#page").innerHTML=`<div class="wrap">${body}</div>`;if(STATES[tab])autosave();
  const d=$("#drop");if(d){d.ondragover=e=>{e.preventDefault();d.classList.add("drag")};d.ondragleave=()=>d.classList.remove("drag");d.ondrop=e=>{e.preventDefault();d.classList.remove("drag");upload(e.dataTransfer.files[0])}}}
 (async()=>{CFG=await api("/api/config");Object.values(STATES).forEach(s=>s.model=Object.keys(CFG.models).slice(-1)[0]);LIB=await api("/api/library");PROMPTS=await api("/api/prompts");HIST.origin=await api("/api/jobs?mode=origin");HIST.viral=await api("/api/jobs?mode=viral");render()})();
