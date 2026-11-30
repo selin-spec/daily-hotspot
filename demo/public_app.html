@@ -76,10 +76,18 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const DEMO=__DEMO__;
 const DB=JSON.parse(JSON.stringify(DEMO.jobs));
 try{const saved=JSON.parse(localStorage.getItem("qt_demo_db")||"{}");Object.assign(DB,saved)}catch(e){}
+/* 演示数据是已经分析好的结果:不做假的等待,直接给出;以前存下的"进行中"任务也直接补成完成 */
+function fillTask(j,name){const src=DEMO.jobs[j._src];if(!src)return;
+ if(name=="analyze"){j.analysis=clone(src.analysis);j.roles=clone(src.roles);j.hooks=clone(src.hooks||[]);j.breakdown=clone(src.breakdown||null)}
+ else if(name=="creative"||name=="rewrite")j.creative=clone(src.creative);
+ else if(name=="splice")j.final=src.teaser_url}
+
 const persist=()=>{try{const own={};for(const k in DB)if(DB[k]._own)own[k]=DB[k];localStorage.setItem("qt_demo_db",JSON.stringify(own))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
+for(const k in DB){const j=DB[k];if(!j._own)continue;for(const n in (j.tasks||{}))if(j.tasks[n].status=="running"){fillTask(j,n);j.tasks[n]={status:"done"}}}
 const later=(ms,fn)=>new Promise(r=>setTimeout(()=>{fn();r()},ms));
-function runTask(id,name,stages,done){const j=DB[id];j.tasks[name]={status:"running",stage:stages[0]};
+function runTask(id,name,stages,done){const j=DB[id];done(j);j.tasks[name]={status:"done"};persist()}
+function runTaskSlow(id,name,stages,done){const j=DB[id];j.tasks[name]={status:"running",stage:stages[0]};
  stages.forEach((s,i)=>setTimeout(()=>{if(j.tasks[name].status=="running")j.tasks[name].stage=s},i*1100));
  setTimeout(()=>{done(j);j.tasks[name]={status:"done"};persist()},stages.length*1100+400)}
 async function api(p){await later(80,()=>{});const u=new URL(p,"http://x"),path=u.pathname;
@@ -121,7 +129,7 @@ function T(name){return S.job&&S.job.tasks&&S.job.tasks[name]||{}}
 
 /* ---------- 轮询 ---------- */
 function poll(st){st=st||S;clearTimeout(st._t);st._t=setTimeout(async()=>{try{st.job=await api("/api/job/"+st.job.id);absorb(st);}catch(e){}if(S===st)render();
- if(Object.values(st.job.tasks||{}).some(t=>t.status=="running"))poll(st)},2000)}
+ if(Object.values(st.job.tasks||{}).some(t=>t.status=="running"))poll(st)},0)}
 function absorb(st){st=st||S;const j=st.job,t=n=>(j.tasks||{})[n]||{};
  if(t("analyze").status=="done"&&!st.analysis){st.analysis=j.analysis;st.roles=j.roles||[];st.hooks=j.hooks||[];st.breakdown=j.breakdown||null;
   if(st===STATES.origin&&!t("creative").status&&st.hooks.length==3)setTimeout(()=>{if(S===st)creative(true)},0);
@@ -187,7 +195,7 @@ function step1(){const p=progress("analyze","start()");if(p)return p+`<div class
  ${ideas()}`}
 function viralBd(){const p=progress("rewrite","rewrite()");
  if(p)return p+`<div class="acts"><button class="btn ghost" onclick="S.step=0;render()">上一步</button></div>`;
- if(!S.creative.length)return `<div class="card prog"><span class="spin"></span><b>正在生成爆款仿写</b></div>`;
+ if(!S.creative.length)return "";
  return rwCard()+`<div class="acts"><button class="btn ghost" onclick="S.step=0;render()">上一步</button>
  <button class="btn" onclick="if(!S.edit)S.edit=JSON.parse(JSON.stringify(S.creative[0]));S.step=3;render()">确认,去调整</button></div>`}
 async function rewrite(){try{S.max=1;S.creative=[];S.ver=null;S.edit=null;S.step=1;S.job=await post(`/api/job/${S.job.id}/rewrite`,{analysis:S.analysis,roles:S.roles});render();poll()}catch(e){alert(e.message)}}
