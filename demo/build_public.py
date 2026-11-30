@@ -75,8 +75,22 @@ def main():
     shutil.rmtree(ASSETS, ignore_errors=True); ASSETS.mkdir()
     jobs = {}
     for mode, L in SAMPLES.items():
+        if mode == "origin":
+            continue
         for jid, _ in L:
             jobs[jid] = job(jid, mode)
+    # 原片理解:2026-11-30 换成"数据测试"对话里的三部原片(第六版测试结果)
+    import subprocess
+    subprocess.run([sys.executable, str(HERE / "make_origin_samples.py")], check=True, capture_output=True)
+    origin = json.loads((HERE / "public_data" / "origin_samples.json").read_text(encoding="utf8"))
+    SAMPLES["origin"] = [(o["id"], o["label"]) for o in origin]
+    for o in origin:
+        teaser = ASSETS / o["id"] / "teaser.mp4"
+        pipeline.simulate_video(teaser, o["creative"][0]["标题钩子"], [], o["meta"]["seconds"], False)
+        shutil.rmtree(teaser.parent / "sim", ignore_errors=True)
+        jobs[o["id"]] = {"id": o["id"], "meta": o["meta"], "tasks": {}, "analysis": o["analysis"], "roles": o["roles"],
+                         "hooks": o["hooks"], "breakdown": None, "creative": o["creative"],
+                         "teaser_url": f"demo_assets/{o['id']}/teaser.mp4", "mirrors": []}
     demo = {
         "config": {"models": prompts.MODELS},
         "library": library(),
