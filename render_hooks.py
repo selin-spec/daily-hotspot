@@ -25,7 +25,7 @@ for name, its in views:
     days[name] = {"items": its, "stats": stats}
 
 html = r'''<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>短剧钩子库</title><style>
+<title>短剧爆款库</title><style>
 body{font-family:-apple-system,"PingFang SC",sans-serif;margin:0;background:#fff;color:#222}
 header{background:#fff;color:#1f2937;padding:18px 24px 6px}h1{margin:0;font-size:20px}header p{margin:6px 0 0;opacity:.88;font-size:13px;line-height:1.6}
 .bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 24px;background:#fff;border-bottom:1px solid #eef0f4;align-items:center;position:sticky;top:0;z-index:2}
@@ -50,7 +50,7 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:
 .v30{font-size:12px;color:#33507a;background:#f1f6fd;border-radius:6px;padding:6px 9px}
 .foot{margin-top:auto;font-size:12px;display:flex;justify-content:flex-end}.foot a{color:#2E6DB4;text-decoration:none}
 footer{text-align:center;color:#8a94a3;font-size:12px;padding:20px;line-height:1.7}</style></head><body>
-<header><h1>短剧钩子库</h1></header>
+<header><h1>短剧爆款库</h1></header>
 <div class="bar"><select id="d"></select><input id="q" placeholder="搜索剧名或钩子"><span id="cats"></span></div>
 <div class="wrap"><main id="list"></main></div>
 <footer>数据来源:红果短剧官网公开榜单。剧名与链接归原平台所有,点击“官网查看”可看原剧。</footer>

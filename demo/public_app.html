@@ -132,7 +132,7 @@ let CFG={models:{}},LIB={items:[]},PROMPTS={},tab="origin",pk=null;
 const mkS=()=>({step:0,job:null,upPct:0,upErr:"",vPct:0,vErr:"",model:"",seconds:0,title:"",episodes:"第1集",tags:"",
   analysis:null,roles:[],hooks:[],breakdown:null,showLib:false,q:"",creative:[],ver:null,edit:null,bgm:"紧张悬疑",subs:true,scenes:[],mirrorOpen:false});
 const STATES={origin:mkS(),viral:mkS()};let S=STATES.origin;
-const TABS=[["origin","原片理解"],["viral","爆款复刻"],["lib","短剧高光钩子库"],["vlib","爆款剧情库"],["gdd","广大大爆款库"],["film","影视爆款库"],["prompt","提示词"]];
+const TABS=[["origin","原片理解"],["viral","爆款复刻"],["lib","短剧爆款库"],["vlib","魔剪爆款库"],["gdd","广大大爆款库"],["film","影视爆款库"],["kw","快玩爆款库"],["prompt","提示词"]];
 const isV=()=>S===STATES.viral;
 function nav(){$("#nav").innerHTML=TABS.map(([k,n])=>`<a class="${k==tab?"on":""}" onclick="tab='${k}';if(STATES[tab])S=STATES[tab];render()">${n}</a>`).join("")}
 function steps(){const n=isV()?[[0,"上传爆款与原片"],[1,"分析并生成爆款仿写"],[3,"人工确认、调整"],[4,"生成前贴并拼接原片"]]:[[0,"上传原片"],[1,"分析原片并生成创作思路"],[3,"人工确认、调整"],[4,"生成前贴并拼接原片"]];
@@ -202,7 +202,7 @@ function step1(){const p=progress("analyze","start()");if(p)return p+`<div class
   <label class="btn ghost sm" style="text-align:center">更换图片<input type="file" accept="image/*" hidden onchange="roleImg(${i},this.files[0])"></label></div></div>`).join("")}
  ${S.roles.length<lim?`<label class="add" title="添加角色">+<input type="file" accept="image/*" hidden onchange="addRole(this.files[0])"></label>`:""}</div></div>`;
  if(isV())return head+viralBd();
- return head+`<div class="card"><h3>推荐钩子 <span class="muted">来自短剧高光钩子库,只推荐和主角人设对得上的,必须选满 3 条(已选 ${S.hooks.length}/3)</span></h3><div class="grid3">
+ return head+`<div class="card"><h3>推荐钩子 <span class="muted">来自短剧爆款库,只推荐和主角人设对得上的,必须选满 3 条(已选 ${S.hooks.length}/3)</span></h3><div class="grid3">
  ${[0,1,2].map(i=>{const h=S.hooks[i];return h?`<div class="hk"><span class="x" title="删除" onclick="S.hooks.splice(${i},1);render()">×</span>${hkBody(h)}</div>`:`<div class="hk empty">空位:从下方钩子库选择一条</div>`}).join("")}</div>
  <div style="margin-top:12px"><button class="btn ghost sm" onclick="S.showLib=!S.showLib;render()">${S.showLib?"收起钩子库":"加载更多"}</button></div>
  ${S.showLib?`<div class="lib"><h4>全部高光钩子(总库不重复,截至 ${LIB.date||""},共 ${LIB.items.length} 条)</h4><input type="text" id="q" placeholder="搜索剧名、高光时刻或核心冲突,模糊匹配" value="${esc(S.q)}" oninput="S.q=this.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)">
@@ -386,6 +386,7 @@ function render(){nav();if(STATES[tab])S.max=Math.max(S.max||0,S.step);
  if(tab=="lib"){$("#page").innerHTML=`<iframe src="/library.html"></iframe>`;return}
  if(tab=="vlib"){$("#page").innerHTML=`<iframe src="viral_library.html"></iframe>`;return}
  if(tab=="gdd"){$("#page").innerHTML=`<iframe src="gdd_library.html"></iframe>`;return}
+ if(tab=="kw"){$("#page").innerHTML=`<iframe src="kuaiwan_library.html"></iframe>`;return}
  if(tab=="film"){$("#page").innerHTML=`<iframe src="film_library.html"></iframe>`;return}
  const body=tab=="prompt"?promptPage():(tab=="origin"&&S.step>0)?histBar()+originWork()+histDrawer():histBar()+steps()+[step0,step1,isV()?step3:step1,step3,step4][S.step]()+histDrawer();
  const keep=document.activeElement&&document.activeElement.id;$("#page").innerHTML=`<div class="wrap">${body}</div>`;if(STATES[tab])autosave();
