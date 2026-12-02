@@ -115,7 +115,7 @@ async function api(p){await later(80,()=>{});const u=new URL(p,"http://x"),path=
 async function post(p,b){b=b||{};const [,id,act]=p.match(/^\/api\/job\/(\w+)\/(\w+)$/);const j=DB[id],src=DEMO.jobs[j._src];j._upd=Date.now();
  if(act=="start"){const sec=Math.min(+b.seconds||src.meta.seconds,DEMO.config.models[b.model]||15);Object.assign(j.meta,{model:b.model,seconds:sec,title:b.title,episodes:b.episodes,tags:b.tags});
   j.analysis=null;j.roles=[];j.hooks=[];j.creative=[];j.breakdown=null;j.teaser="";j.final="";j.mirrors=[];
-  runTask(id,"analyze",j.meta.mode=="viral"?["正在抽取原片画面","正在识别人脸","正在把原片声音转成文字","模型正在看原片并分析","正在拆解爆款视频的画面","模型正在拆解爆款结构"]:["正在抽取画面","正在识别人脸","正在把原片声音转成文字","模型正在看原片并分析","正在从高光钩子库推荐 3 条钩子"],
+  runTask(id,"analyze",j.meta.mode=="viral"?["正在抽取原片画面","正在识别人脸","正在把原片声音转成文字","模型正在看原片并分析","正在拆解爆款视频的画面","模型正在拆解爆款结构"]:["正在抽取画面","正在识别人脸","正在把原片声音转成文字","模型正在看原片并分析","正在从"+(j.meta.lib||"高光钩子库")+"推荐 3 条钩子"],
    x=>{x.analysis=clone(src.analysis);x.roles=clone(src.roles);x.hooks=clone(src.hooks||[]);x.breakdown=clone(src.breakdown||null)})}
  else if(act=="creative")runTask(id,"creative",["模型正在按 3 条钩子写创作思路","正在检查爽点和衔接"],x=>{x.creative=clone(src.creative)})
  else if(act=="rewrite")runTask(id,"rewrite",["模型正在按爆款剧情换脸复刻","正在改写结尾以衔接原片"],x=>{x.creative=clone(src.creative)})
@@ -202,7 +202,7 @@ function step1(){const p=progress("analyze","start()");if(p)return p+`<div class
   <label class="btn ghost sm" style="text-align:center">更换图片<input type="file" accept="image/*" hidden onchange="roleImg(${i},this.files[0])"></label></div></div>`).join("")}
  ${S.roles.length<lim?`<label class="add" title="添加角色">+<input type="file" accept="image/*" hidden onchange="addRole(this.files[0])"></label>`:""}</div></div>`;
  if(isV())return head+viralBd();
- return head+`<div class="card"><h3>推荐钩子 <span class="muted">来自短剧爆款库,只推荐和主角人设对得上的,必须选满 3 条(已选 ${S.hooks.length}/3)</span></h3><div class="grid3">
+ return head+`<div class="card"><h3>推荐钩子 <span class="muted">来自${esc((S.job.meta||{}).lib||"短剧爆款库")},只推荐和主角人设对得上的,必须选满 3 条(已选 ${S.hooks.length}/3)</span></h3><div class="grid3">
  ${[0,1,2].map(i=>{const h=S.hooks[i];return h?`<div class="hk"><span class="x" title="删除" onclick="S.hooks.splice(${i},1);render()">×</span>${hkBody(h)}</div>`:`<div class="hk empty">空位:从下方钩子库选择一条</div>`}).join("")}</div>
  <div style="margin-top:12px"><button class="btn ghost sm" onclick="S.showLib=!S.showLib;render()">${S.showLib?"收起钩子库":"加载更多"}</button></div>
  ${S.showLib?`<div class="lib"><h4>全部高光钩子(总库不重复,截至 ${LIB.date||""},共 ${LIB.items.length} 条)</h4><input type="text" id="q" placeholder="搜索剧名、高光时刻或核心冲突,模糊匹配" value="${esc(S.q)}" oninput="S.q=this.value;render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)">

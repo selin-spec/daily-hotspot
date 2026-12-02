@@ -79,10 +79,9 @@ def main():
             continue
         for jid, _ in L:
             jobs[jid] = job(jid, mode)
-    # 原片理解:2026-11-30 换成"数据测试"对话里的三部原片(第六版测试结果)
+    # 原片理解:2026-12-02 主样本改为黛西原片,按4个爆款库各出一组创作思路
     import subprocess
-    subprocess.run([sys.executable, str(HERE / "make_origin_samples.py")], check=True, capture_output=True)
-    subprocess.run([sys.executable, str(HERE / "apply_origin_fixes.py")], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(HERE / "daisy_samples.py")], check=True, capture_output=True)
     origin = json.loads((HERE / "public_data" / "origin_samples.json").read_text(encoding="utf8"))
     SAMPLES["origin"] = [(o["id"], o["label"]) for o in origin]
     for o in origin:
