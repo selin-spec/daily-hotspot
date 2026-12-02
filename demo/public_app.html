@@ -156,7 +156,7 @@ function absorb(st){st=st||S;const j=st.job,t=n=>(j.tasks||{})[n]||{};
 /* ---------- 第一步 ---------- */
 const DEMO_TIP="在线演示版没有后台,不能分析新上传的视频。请选择下方的演示样例(结果来自本机版真实运行);分析自己的视频请使用本机版。";
 function upload(file){if(file)alert(DEMO_TIP)}
-function pickSample(sid){const j=newDemoJob(sid);S.max=0;S.job=j;S.model=j.meta.model;S.seconds=j.meta.seconds;S.analysis=null;S.creative=[];refreshHist();render()}
+function pickSample(sid){const j=newDemoJob(sid);S.vers=null;S.ver=null;S.edit=null;S.hooks=[];S.roles=[];S.max=0;S.job=j;S.model=j.meta.model;S.seconds=j.meta.seconds;S.analysis=null;S.creative=[];refreshHist();render()}
 function samplePills(){const L=DEMO.samples[isV()?"viral":"origin"];return `<div class="opt" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px">${L.map(x=>`<span class="pill ${S.job&&S.job._src==x.id?"on":""}" onclick="event.preventDefault();event.stopPropagation();pickSample('${x.id}')">${esc(x.label)}</span>`).join("")}</div>`}
 function secOpts(){const lim=CFG.models[S.model]||15,o=[];for(let s=5;s<lim;s+=5)o.push(s);o.push(lim);if(!o.includes(S.seconds))S.seconds=lim;return o}
 function viralCard(){const v=S.job&&S.job.meta.viral;
@@ -352,7 +352,7 @@ function originWork(){const p=progress("analyze","start()")||progress("creative"
   <a class="muted" style="cursor:pointer;color:#2E6DB4;font-size:13px" onclick="S.step=0;render()">重新选择原片</a></div>`;
  if(p)return `<div class="card wk">${head}</div>`+p;
  if(!S.creative.length)return `<div class="card wk">${head}</div>`;
- if(!S.vers||S.vers.length!=S.creative.length)S.vers=S.creative.map(v=>JSON.parse(JSON.stringify(v)));
+ if(!S.vers||S._vj!=S.job.id||S.vers.length!=S.creative.length){S.vers=S.creative.map(v=>JSON.parse(JSON.stringify(v)));S._vj=S.job.id;S.ver=null}
  if(S.ver==null||!S.vers[S.ver])S.ver=0;S.edit=S.vers[S.ver];tagEdit();
  const v=S.edit,lim=CFG.models[S.model]||S.job.meta.seconds,cast=castOf(),rest=S.roles.filter(r=>!cast.includes(r));
  const nref=cast.length+S.scenes.length;
