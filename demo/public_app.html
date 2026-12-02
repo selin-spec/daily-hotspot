@@ -132,7 +132,7 @@ let CFG={models:{}},LIB={items:[]},PROMPTS={},tab="origin",pk=null;
 const mkS=()=>({step:0,job:null,upPct:0,upErr:"",vPct:0,vErr:"",model:"",seconds:0,title:"",episodes:"第1集",tags:"",
   analysis:null,roles:[],hooks:[],breakdown:null,showLib:false,q:"",creative:[],ver:null,edit:null,bgm:"紧张悬疑",subs:true,scenes:[],mirrorOpen:false});
 const STATES={origin:mkS(),viral:mkS()};let S=STATES.origin;
-const TABS=[["origin","原片理解"],["viral","爆款复刻"],["lib","短剧高光钩子库"],["vlib","爆款剧情库"],["prompt","提示词"]];
+const TABS=[["origin","原片理解"],["viral","爆款复刻"],["lib","短剧高光钩子库"],["vlib","爆款剧情库"],["gdd","广大大爆款库"],["prompt","提示词"]];
 const isV=()=>S===STATES.viral;
 function nav(){$("#nav").innerHTML=TABS.map(([k,n])=>`<a class="${k==tab?"on":""}" onclick="tab='${k}';if(STATES[tab])S=STATES[tab];render()">${n}</a>`).join("")}
 function steps(){const n=isV()?[[0,"上传爆款与原片"],[1,"分析并生成爆款仿写"],[3,"人工确认、调整"],[4,"生成前贴并拼接原片"]]:[[0,"上传原片"],[1,"分析原片并生成创作思路"],[3,"人工确认、调整"],[4,"生成前贴并拼接原片"]];
@@ -385,6 +385,7 @@ function originWork(){const p=progress("analyze","start()")||progress("creative"
 function render(){nav();if(STATES[tab])S.max=Math.max(S.max||0,S.step);
  if(tab=="lib"){$("#page").innerHTML=`<iframe src="/library.html"></iframe>`;return}
  if(tab=="vlib"){$("#page").innerHTML=`<iframe src="viral_library.html"></iframe>`;return}
+ if(tab=="gdd"){$("#page").innerHTML=`<iframe src="gdd_library.html"></iframe>`;return}
  const body=tab=="prompt"?promptPage():(tab=="origin"&&S.step>0)?histBar()+originWork()+histDrawer():histBar()+steps()+[step0,step1,isV()?step3:step1,step3,step4][S.step]()+histDrawer();
  const keep=document.activeElement&&document.activeElement.id;$("#page").innerHTML=`<div class="wrap">${body}</div>`;if(STATES[tab])autosave();
  const d=$("#drop");if(d){d.ondragover=e=>{e.preventDefault();d.classList.add("drag")};d.ondragleave=()=>d.classList.remove("drag");d.ondrop=e=>{e.preventDefault();d.classList.remove("drag");upload(e.dataTransfer.files[0])}}}
