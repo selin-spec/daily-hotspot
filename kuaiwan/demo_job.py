@@ -86,7 +86,7 @@ for r in job['roles']:
 job['hooks'] = [{"id": n, "hook": KW[n]['title'], "title": KW[n]['title'], "highlight": KW[n]['hook'], "conflict": CONFLICT[n], "reason": ""} for n in PICK]
 cre = []
 for c, n in zip(CREATIVE, PICK):
-    c = dict(c); c["使用的爆款"] = f"#{n} {KW[n]['title']}"
+    c = dict(c); c["使用的爆款"] = f"快玩爆款库 #{n} {KW[n]['title']}"
     cre.append(c)
 job['creative'] = cre
 job['teaser_url'] = 'demo_assets/d5kw/teaser.mp4'; job['mirrors'] = []
