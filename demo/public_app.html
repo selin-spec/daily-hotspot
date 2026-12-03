@@ -128,7 +128,7 @@ async function post(p,b){b=b||{};const [,id,act]=p.match(/^\/api\/job\/(\w+)\/(\
  persist();return clone(j)}
 function newDemoJob(sid){const src=DEMO.jobs[sid],id="d"+Date.now().toString(36);
  DB[id]={id,_own:true,_src:sid,_upd:Date.now(),meta:clone(src.meta),tasks:{},analysis:null,roles:[],hooks:[],creative:[],mirrors:[],breakdown:null};persist();return clone(DB[id])}
-let CFG={models:{}},LIB={items:[]},PROMPTS={},tab="origin",pk=null;
+let CFG={models:{}},LIB={items:[]},PROMPTS={},PH={},pv=0,tab="origin",pk=null;
 const mkS=()=>({step:0,job:null,upPct:0,upErr:"",vPct:0,vErr:"",model:"",seconds:0,title:"",episodes:"第1集",tags:"",
   analysis:null,roles:[],hooks:[],breakdown:null,showLib:false,q:"",creative:[],ver:null,edit:null,bgm:"紧张悬疑",subs:true,scenes:[],mirrorOpen:false});
 const STATES={origin:mkS(),viral:mkS()};let S=STATES.origin;
@@ -318,8 +318,12 @@ async function mirror(){const langs=[...document.querySelectorAll(".ml:checked")
 /* ---------- 其他页 ---------- */
 function promptPage(){const ks=Object.keys(PROMPTS);pk=pk||ks[0];let g="";
  const list=ks.map(k=>{const [grp,name]=k.split("|");const h=grp!=g?`<div style="margin:${g?"16px":"0"} 0 6px;padding:0 12px;font-size:12.5px;color:#6b7280;font-weight:600">${esc(grp)}</div>`:"";g=grp;
-  return h+`<a class="${k==pk?"on":""}" onclick="pk='${k.replace(/'/g,"\\'")}';render()">${esc(name||k)}</a>`}).join("");
- return `<div style="display:grid;grid-template-columns:230px 1fr;gap:20px"><div class="plist">${list}</div><pre style="max-height:none">${esc(PROMPTS[pk]||"")}</pre></div>`}
+  return h+`<a class="${k==pk?"on":""}" onclick="pk='${k.replace(/'/g,"\\'")}';pv=0;render()">${esc(name||k)}</a>`}).join("");
+ const hs=(PH[pk]||[]).slice().reverse(),n=hs.length,sel=Math.min(pv,Math.max(n-1,0)),cur=n&&sel>0?hs[sel]:null;
+ const opts=hs.map((x,i)=>`<option value="${i}" ${i==sel?"selected":""}>${i==0?"当前版本":"v"+(n-i)} · ${esc(x.time)}</option>`).join("");
+ const bar=n>1?`<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px"><span class="muted">历史版本</span><select style="width:auto;padding:7px 10px" onchange="pv=+this.value;render()">${opts}</select></div>`:"";
+ const note=cur?`<div style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fff8e6;color:#8a5a00;font-size:13px">这是 ${esc(cur.time)} 的历史版本(v${n-sel}),更新说明:${esc(cur.note)}。<a style="color:#2E6DB4;cursor:pointer" onclick="pv=0;render()">回到当前版本</a></div>`:"";
+ return `<div style="display:grid;grid-template-columns:230px 1fr;gap:20px"><div class="plist">${list}</div><div>${bar}${note}<pre style="max-height:none">${esc(cur?cur.text:(PROMPTS[pk]||""))}</pre></div></div>`}
 
 let HIST={origin:[],viral:[]},HIST_OPEN=false,_saveT=null,_saved="";
 async function refreshHist(){try{const m=isV()?"viral":"origin";HIST[m]=await api("/api/jobs?mode="+m);if(STATES[tab])render()}catch(e){}}
@@ -391,5 +395,5 @@ function render(){nav();if(STATES[tab])S.max=Math.max(S.max||0,S.step);
  const body=tab=="prompt"?promptPage():(tab=="origin"&&S.step>0)?histBar()+originWork()+histDrawer():histBar()+steps()+[step0,step1,isV()?step3:step1,step3,step4][S.step]()+histDrawer();
  const keep=document.activeElement&&document.activeElement.id;$("#page").innerHTML=`<div class="wrap">${body}</div>`;if(STATES[tab])autosave();
  const d=$("#drop");if(d){d.ondragover=e=>{e.preventDefault();d.classList.add("drag")};d.ondragleave=()=>d.classList.remove("drag");d.ondrop=e=>{e.preventDefault();d.classList.remove("drag");upload(e.dataTransfer.files[0])}}}
-(async()=>{CFG=await api("/api/config");Object.values(STATES).forEach(s=>s.model=Object.keys(CFG.models).slice(-1)[0]);LIB=await api("/api/library");PROMPTS=await api("/api/prompts");HIST.origin=await api("/api/jobs?mode=origin");HIST.viral=await api("/api/jobs?mode=viral");render()})();
+(async()=>{CFG=await api("/api/config");Object.values(STATES).forEach(s=>s.model=Object.keys(CFG.models).slice(-1)[0]);LIB=await api("/api/library");PROMPTS=await api("/api/prompts");try{PH=await (await fetch("prompt_history.json?"+Date.now())).json()}catch(e){PH={}};HIST.origin=await api("/api/jobs?mode=origin");HIST.viral=await api("/api/jobs?mode=viral");render()})();
 </script></body></html>
